@@ -17,3 +17,10 @@ echo Hello, {{target}}! (x{{times}})
   const out = await runtime.execute("hello alice 3");
   assert.equal(out[0].text, "Hello, alice! (x3)");
 });
+
+test("WccRuntime executes JavaScript via js command", async () => {
+  const runtime = new WccRuntime(new Map());
+  const out = await runtime.execute("js 1 + 2 * 3");
+  assert.equal(out[0].type, "stdout");
+  assert.equal(out[0].text, "7");
+});
