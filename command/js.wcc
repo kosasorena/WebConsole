@@ -1,0 +1,7 @@
+name: js
+summary: Evaluate JavaScript expression or code
+usage: js <code>
+args: code:string=
+format: text
+---
+eval {{code}}

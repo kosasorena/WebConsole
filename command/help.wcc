@@ -4,4 +4,4 @@ usage: help
 format: text
 ---
 echo Available commands: {{commands}}
-echo Try: hello kosasorena 2
+echo Try: hello world 2 / js 1 + 2
