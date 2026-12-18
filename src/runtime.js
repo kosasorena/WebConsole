@@ -17,14 +17,26 @@ function interpolate(template, scope) {
   });
 }
 
+function formatJsResult(value) {
+  if (typeof value === "string") return value;
+  if (value === undefined) return "undefined";
+  try {
+    return JSON.stringify(value, null, 2);
+  } catch {
+    return String(value);
+  }
+}
+
 export class WccRuntime {
   /**
    * @param {Map<string, import('./types.js').WccCommandDef>} registry
    * @param {Record<string, any>} [context]
+   * @param {{ allowJs?: boolean }} [options]
    */
-  constructor(registry, context = {}) {
+  constructor(registry, context = {}, options = {}) {
     this.registry = registry;
     this.context = context;
+    this.allowJs = options.allowJs ?? true;
     this.listeners = new Map();
   }
 
@@ -39,13 +51,48 @@ export class WccRuntime {
     for (const fn of set) fn(payload);
   }
 
+  evalJs(code) {
+    if (!this.allowJs) {
+      return { type: "error", text: "JavaScript execution is disabled." };
+    }
+    const trimmed = code.trim();
+    if (!trimmed) {
+      return { type: "warn", text: "Usage: js <code>" };
+    }
+    try {
+      const ctxKeys = Object.keys(this.context);
+      const ctxVals = Object.values(this.context);
+      let result;
+      try {
+        // eslint-disable-next-line no-new-func
+        const fn = new Function(...ctxKeys, `return (${trimmed});`);
+        result = fn(...ctxVals);
+      } catch {
+        // eslint-disable-next-line no-new-func
+        const fn = new Function(...ctxKeys, trimmed);
+        result = fn(...ctxVals);
+      }
+      return { type: "stdout", text: formatJsResult(result) };
+    } catch (err) {
+      return { type: "error", text: err instanceof Error ? err.message : String(err) };
+    }
+  }
+
   /**
-   * Execute a raw command line like: `hello world 2`
+   * Execute a raw command line like: `hello world 2` or `js 1 + 2`
    * @param {string} line
    */
   async execute(line) {
     const trimmed = line.trim();
     if (!trimmed) return [];
+
+    if (trimmed === "js" || trimmed.startsWith("js ")) {
+      const code = trimmed.slice(2);
+      const def = this.registry.get("js");
+      if (!def || def.steps.some((s) => s.startsWith("eval "))) {
+        return [this.evalJs(code)];
+      }
+    }
 
     const [cmdName, ...rawArgs] = tokenize(trimmed);
     const def = this.registry.get(cmdName);
@@ -70,6 +117,11 @@ export class WccRuntime {
     for (const step of def.steps) {
       if (step === "clear") {
         outputs.push({ type: "clear", text: "" });
+        continue;
+      }
+      if (step.startsWith("eval ")) {
+        const code = interpolate(step.slice(5), scope);
+        outputs.push(this.evalJs(code));
         continue;
       }
       if (step.startsWith("echo ")) {
