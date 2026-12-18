@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WebConsole Demo</title>
   <style>
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      background: #060913;
-      color: #e2e8f0;
-      font-family: ui-sans-serif, system-ui, sans-serif;
+      background: #000000;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
       display: flex;
       flex-direction: column;
       height: 100vh;
@@ -18,20 +19,27 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 20px;
-      border-bottom: 1px solid #1e293b;
-      background: #0f172a;
-      font-size: 14px;
+      padding: 10px 16px;
+      border-bottom: 1px solid #262626;
+      background: #000000;
+      font-size: 13px;
     }
-    header a { color: #38bdf8; text-decoration: none; }
-    main { flex: 1; padding: 16px; max-width: 1040px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; }
-    #terminal { flex: 1; min-height: 420px; }
+    header a { color: #d4d4d4; text-decoration: none; }
+    header a:hover { text-decoration: underline; }
+    main {
+      flex: 1;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    #terminal { flex: 1; min-height: 0; }
   </style>
 </head>
 <body>
   <header>
-    <div><strong>WebConsole Demo</strong> — commands from <code>/command/*.wcc</code></div>
-    <a href="/index.html">← PR / Overview</a>
+    <span>WebConsole Demo — <code>js 1 + 2</code> でJS実行可能</span>
+    <a href="/index.html">トップへ戻る</a>
   </header>
   <main>
     <div id="terminal"></div>
@@ -42,15 +50,13 @@
     const consoleApp = createWebConsole({
       target: document.getElementById("terminal"),
       commandsDir: "/command",
-      commands: ["hello", "help", "clear"],
-      prompt: "webconsole>",
-      context: { env: "demo" },
+      commands: ["hello", "help", "clear", "js"],
+      prompt: ">",
+      allowJs: true,
+      context: { env: "demo", document },
     });
 
     await consoleApp.init();
-    consoleApp.on("webconsole:hello", (payload) => {
-      consoleApp.print("meta", `App hook received hello event: ${payload}`);
-    });
     consoleApp.focus();
   </script>
 </body>
