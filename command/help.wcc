@@ -1,0 +1,7 @@
+name: help
+summary: List available commands
+usage: help
+format: text
+---
+echo Available commands: {{commands}}
+echo Try: hello kosasorena 2

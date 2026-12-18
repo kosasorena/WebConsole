@@ -1,0 +1,9 @@
+# FormatOrder-compatible WebConsole Command
+name: hello
+summary: Print a greeting message
+usage: hello [target] [times]
+args: target:string=world, times:number=1
+format: text
+---
+echo Hello, {{target}}! (x{{times}})
+emit webconsole:hello {{target}}
