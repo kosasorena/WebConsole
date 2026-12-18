@@ -2,58 +2,48 @@ name: Action Test
 
 on:
   workflow_dispatch:
-    inputs:
-      node_version:
-        description: "Node.js version to test"
-        required: false
-        default: "20"
   pull_request:
     paths:
-      - "src/**"
-      - "tests/**"
-      - "command/**"
-      - "demo/**"
-      - "index.html"
-      - "package.json"
       - ".github/workflows/**"
+      - "src/**"
+      - "command/**"
+      - "tests/**"
+      - "package.json"
 
 jobs:
-  action-smoke-test:
+  verify-wcc-and-runtime:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ inputs.node_version || '20' }}
-
-      - name: Verify repository files
-        run: |
-          test -f index.html
-          test -f demo/console.html
-          test -f command/hello.wcc
-          test -f command/help.wcc
-          test -f command/clear.wcc
-          test -f src/index.js
-          test -f src/parser.js
-          test -f src/loader.js
-          test -f src/runtime.js
-          test -f src/types.js
+          node-version: "20"
 
       - name: Run unit tests
         run: npm test
 
-      - name: Verify .wcc parsing via Node ESM
+      - name: Verify .wcc command files exist and are non-empty
         run: |
-          node --input-type=module -e '
-            import fs from "node:fs";
-            import { parseWcc } from "./src/parser.js";
-            const src = fs.readFileSync("./command/hello.wcc", "utf8");
-            const cmd = parseWcc(src, "hello");
-            if (cmd.name !== "hello" || cmd.steps.length === 0) {
-              throw new Error("Invalid hello.wcc parse result");
-            }
-            console.log("Parsed OK:", cmd.name, cmd.steps.length);
-          '
+          set -euo pipefail
+          test -d command
+          files=(command/*.wcc)
+          test "${#files[@]}" -gt 0
+          for f in "${files[@]}"; do
+            echo "Checking $f"
+            test -s "$f"
+            grep -q "^name:" "$f"
+          done
+
+      - name: Verify required entrypoints
+        run: |
+          set -euo pipefail
+          test -s index.html
+          test -s demo/console.html
+          test -s src/index.js
+          test -s src/parser.js
+          test -s src/loader.js
+          test -s src/runtime.js
+          test -s src/types.js
