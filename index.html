@@ -3,93 +3,109 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WebConsole — Browser Terminal powered by .wcc</title>
+  <title>WebConsole</title>
   <style>
-    :root {
-      --bg: #070b14;
-      --panel: #0f172a;
-      --border: #1e293b;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent2: #34d399;
-    }
-    * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top, #111c3a 0%, var(--bg) 60%);
-      color: var(--text);
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 32px 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      background: #ffffff;
+      color: #111111;
+      line-height: 1.7;
     }
-    .card {
-      width: 100%;
-      max-width: 780px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 36px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    header {
+      border-bottom: 1px solid #dddddd;
+      background: #f7f7f7;
     }
-    .badge {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--accent2);
-      background: rgba(52, 211, 153, 0.12);
-      border: 1px solid rgba(52, 211, 153, 0.3);
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 14px;
+    .nav {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
-    h1 { margin: 0 0 12px; font-size: 32px; letter-spacing: -0.02em; }
-    p { color: var(--muted); line-height: 1.75; margin: 0 0 16px; }
+    .nav a {
+      color: #111111;
+      text-decoration: none;
+      margin-left: 16px;
+      font-size: 14px;
+    }
+    .nav a:hover { text-decoration: underline; }
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+    h1 { font-size: 28px; margin: 0 0 12px; }
+    h2 { font-size: 20px; margin: 32px 0 10px; border-bottom: 1px solid #e5e5e5; padding-bottom: 6px; }
     pre {
-      background: #060913;
-      border: 1px solid var(--border);
-      border-radius: 10px;
+      background: #000000;
+      color: #f5f5f5;
       padding: 16px;
       overflow: auto;
       font-size: 13px;
-      color: #cbd5e1;
+      border-radius: 4px;
     }
-    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
     .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 12px 20px;
-      border-radius: 10px;
+      display: inline-block;
+      margin-top: 12px;
+      padding: 10px 18px;
+      background: #111111;
+      color: #ffffff;
       text-decoration: none;
-      font-weight: 700;
+      border-radius: 4px;
       font-size: 14px;
     }
-    .btn-primary { background: var(--accent); color: #05111f; }
-    .btn-secondary { border: 1px solid var(--border); color: var(--text); }
+    .btn:hover { background: #333333; }
+    footer {
+      border-top: 1px solid #dddddd;
+      background: #f7f7f7;
+      padding: 20px;
+      text-align: center;
+      font-size: 13px;
+      color: #555555;
+    }
   </style>
 </head>
 <body>
-  <main class="card">
-    <div class="badge">FormatOrder Compatible • .wcc Runtime</div>
+  <header>
+    <div class="nav">
+      <strong>WebConsole</strong>
+      <nav>
+        <a href="/index.html">トップ</a>
+        <a href="/demo/console.html">デモ</a>
+        <a href="./docs/spec.md">仕様</a>
+      </nav>
+    </div>
+  </header>
+  <main>
     <h1>WebConsole</h1>
     <p>
-      <strong>PR:</strong> ブラウザ上で動くターミナルUIを、<code>/command/*.wcc</code> ファイルで宣言的に定義・拡張できる軽量コンソールです。
-      <code>FormatOrder</code> の設計をベースにしているため、コマンド追加のたびにUIコードを書き換える必要がなく、既存Webアプリへそのまま組み込めます。
+      ブラウザ上で動くシンプルなコマンドコンソールです。
+      <code>/command/*.wcc</code> にコマンドを書いておくと、コンソールから呼び出せます。
+      独自アプリに組み込むこともでき、コンソールから JavaScript を直接実行することも可能です。
     </p>
-    <pre><code># /command/hello.wcc
-name: hello
+    <a class="btn" href="/demo/console.html">デモコンソールを開く</a>
+
+    <h2>コマンド例（/command/hello.wcc）</h2>
+    <pre><code>name: hello
 summary: Print a greeting message
 args: target:string=world, times:number=1
 format: text
 ---
 echo Hello, {{target}}! (x{{times}})</code></pre>
-    <div class="cta-row">
-      <a class="btn btn-primary" href="/demo/console.html">デモを試す (/demo/console.html)</a>
-      <a class="btn btn-secondary" href="./docs/spec.md">仕様書 (docs/spec.md)</a>
-    </div>
+
+    <h2>組み込み例</h2>
+    <pre><code>import { createWebConsole } from "/src/index.js";
+
+const app = createWebConsole({
+  target: document.getElementById("terminal"),
+  commandsDir: "/command",
+  commands: ["hello", "help", "clear", "js"],
+  allowJs: true,
+});
+await app.init();</code></pre>
   </main>
+  <footer>WebConsole</footer>
 </body>
 </html>
