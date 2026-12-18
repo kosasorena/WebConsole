@@ -1,0 +1,6 @@
+name: clear
+summary: Clear terminal output
+usage: clear
+format: text
+---
+clear
