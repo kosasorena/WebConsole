@@ -97,7 +97,7 @@ export class WccRuntime {
     const [cmdName, ...rawArgs] = tokenize(trimmed);
     const def = this.registry.get(cmdName);
     if (!def) {
-      return [{ type: "error", text: `Unknown command: ${cmdName} (try "help")` }];
+      return [{ type: "error", text: `Error Command Not Found:${cmdName}` }];
     }
 
     const args = {};
