@@ -1,0 +1,25 @@
+{
+  "name": "@webconsole/core",
+  "version": "0.1.0",
+  "description": "Browser-native terminal & command runtime powered by FormatOrder-compatible .wcc files",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./parser": "./src/parser.js",
+    "./loader": "./src/loader.js",
+    "./runtime": "./src/runtime.js",
+    "./types": "./src/types.js"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": [
+    "terminal",
+    "console",
+    "wcc",
+    "formatorder",
+    "embeddable"
+  ],
+  "license": "MIT"
+}
